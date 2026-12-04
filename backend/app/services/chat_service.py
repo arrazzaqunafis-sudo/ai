@@ -30,7 +30,7 @@ def create_conversation(
     conv = {
         "id": chat_id,
         "title": title or "Percakapan Baru",
-        "model": model or cfg.get("default_model", "gemini-2.5-flash"),
+        "model": model or cfg.get("default_model", "gemini-3.5-flash-lite"),
         "system_prompt": system_prompt if system_prompt is not None else cfg.get("system_prompt", ""),
         "temperature": cfg.get("temperature", 0.7) if temperature is None else float(temperature),
         "created_at": now,
@@ -50,7 +50,7 @@ def list_conversations() -> list[dict[str, Any]]:
                 {
                     "id": data["id"],
                     "title": data.get("title", "Percakapan"),
-                    "model": data.get("model", "gemini-2.5-flash"),
+                    "model": data.get("model", "gemini-3.5-flash-lite"),
                     "message_count": len(data.get("messages", [])),
                     "created_at": data.get("created_at"),
                     "updated_at": data.get("updated_at"),

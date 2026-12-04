@@ -125,6 +125,12 @@ export function ChatWorkspace({ settings, onOpenSettings }: ChatWorkspaceProps) 
     const text = (customText ?? input).trim();
     if ((!text && attachments.length === 0) || streaming) return;
 
+    if (!settings.has_api_key) {
+      setError('Gemini API key belum diatur. Silakan atur API key terlebih dahulu di menu Pengaturan & API.');
+      onOpenSettings();
+      return;
+    }
+
     setError(null);
     let targetConv = activeChat;
     if (!targetConv) {
@@ -181,6 +187,11 @@ export function ChatWorkspace({ settings, onOpenSettings }: ChatWorkspaceProps) 
     } catch (err) {
       if ((err as Error).name !== 'AbortError') {
         setError(err instanceof Error ? err.message : 'Gagal mengirim pesan.');
+        setActiveChat((prev) =>
+          prev
+            ? { ...prev, messages: prev.messages.filter((m) => m.id !== optimisticUser.id) }
+            : prev
+        );
       }
     } finally {
       setStreaming(false);

@@ -56,7 +56,7 @@ def stream_chat(
 ) -> Generator[str, None, None]:
     cfg = load_config()
     client = get_client(api_key)
-    use_model = model or cfg.get("default_model") or "gemini-2.5-flash"
+    use_model = model or cfg.get("default_model") or "gemini-3.5-flash-lite"
     use_temp = cfg.get("temperature", 0.7) if temperature is None else float(temperature)
     use_sys = system_prompt if system_prompt is not None else cfg.get("system_prompt", "")
 
@@ -86,7 +86,7 @@ def generate_text(
 ) -> str:
     cfg = load_config()
     client = get_client(api_key)
-    use_model = model or cfg.get("default_model") or "gemini-2.5-flash"
+    use_model = model or cfg.get("default_model") or "gemini-3.5-flash-lite"
     use_temp = cfg.get("temperature", 0.4) if temperature is None else float(temperature)
     config = types.GenerateContentConfig(
         temperature=use_temp,
@@ -153,7 +153,7 @@ def embed_texts(
 
 def test_connection(api_key: str | None = None, model: str | None = None) -> dict[str, Any]:
     cfg = load_config()
-    use_model = model or cfg.get("default_model") or "gemini-2.5-flash"
+    use_model = model or cfg.get("default_model") or "gemini-3.5-flash-lite"
     try:
         reply = generate_text(
             prompt="Balas singkat dengan satu kalimat: Koneksi AetherAI Engine ke Gemini API berhasil.",

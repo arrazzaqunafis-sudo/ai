@@ -61,7 +61,7 @@ def get_settings() -> dict[str, Any]:
     return {
         "has_api_key": bool(raw_key),
         "api_key_masked": mask_api_key(raw_key),
-        "default_model": cfg.get("default_model", "gemini-2.5-flash"),
+        "default_model": cfg.get("default_model", "gemini-3.5-flash-lite"),
         "embedding_model": cfg.get("embedding_model", "text-embedding-004"),
         "temperature": cfg.get("temperature", 0.7),
         "system_prompt": cfg.get("system_prompt", ""),
@@ -180,6 +180,12 @@ def stream_chat_endpoint(
     conv = chat_service.get_conversation(chat_id)
     if not conv:
         raise HTTPException(status_code=404, detail="Percakapan tidak ditemukan.")
+
+    if not gemini_service.resolve_api_key(x_gemini_api_key):
+        raise HTTPException(
+            status_code=400,
+            detail="API key Gemini belum diatur. Silakan masukkan GEMINI_API_KEY di menu Pengaturan.",
+        )
 
     if payload.model is not None or payload.system_prompt is not None or payload.temperature is not None:
         conv = chat_service.update_conversation_meta(

@@ -243,7 +243,7 @@ def run_agent_stream(
     api_key: str | None = None,
 ) -> Generator[dict[str, Any], None, None]:
     cfg = load_config()
-    use_model = model or cfg.get("default_model") or "gemini-2.5-flash"
+    use_model = model or cfg.get("default_model") or "gemini-3.5-flash-lite"
     client = gemini_service.get_client(api_key)
 
     system_instruction = (

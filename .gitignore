@@ -1,0 +1,16 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+!backend/.env.example
+
+# Python virtual environment & cache
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local runtime data (chats, uploaded datasets, RAG index, config.json)
+backend/data/
+
+# Frontend local caches
+frontend/node_modules/.vite/

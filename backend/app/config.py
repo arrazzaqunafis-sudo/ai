@@ -22,25 +22,25 @@ load_dotenv(BASE_DIR / ".env")
 
 DEFAULT_MODELS = [
     {
-        "id": "gemini-2.5-flash",
-        "name": "Gemini 2.5 Flash",
+        "id": "gemini-3.5-flash-lite",
+        "name": "Gemini 3.5 Flash-Lite",
         "description": "Cepat, serbaguna, dan ideal untuk chat, RAG, & agent",
     },
     {
-        "id": "gemini-2.5-pro",
-        "name": "Gemini 2.5 Pro",
-        "description": "Penalaran mendalam untuk coding, analisis data, & tugas kompleks",
+        "id": "gemini-3.1-flash-lite",
+        "name": "Gemini 3.1 Flash-Lite",
+        "description": "Model ringan berlatensi rendah untuk respons instan",
     },
     {
-        "id": "gemini-2.0-flash",
-        "name": "Gemini 2.0 Flash",
-        "description": "Model ringan berlatensi rendah untuk respons instan",
+        "id": "gemini-3.5-flash",
+        "name": "Gemini 3.5 Flash",
+        "description": "Model penalaran lebih mendalam untuk tugas kompleks",
     },
 ]
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "gemini_api_key": os.getenv("GEMINI_API_KEY", ""),
-    "default_model": "gemini-2.5-flash",
+    "default_model": "gemini-3.5-flash-lite",
     "embedding_model": "text-embedding-004",
     "temperature": 0.7,
     "system_prompt": (

@@ -36,14 +36,14 @@ export function App() {
   const currentSettings: AppSettings = settings || {
     has_api_key: false,
     api_key_masked: '',
-    default_model: 'gemini-2.5-flash',
+    default_model: 'gemini-3.5-flash-lite',
     embedding_model: 'text-embedding-004',
     temperature: 0.7,
     system_prompt: '',
     available_models: [
-      { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash', description: '' },
-      { id: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro', description: '' },
-      { id: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash', description: '' },
+      { id: 'gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite', description: '' },
+      { id: 'gemini-3.1-flash-lite', name: 'Gemini 3.1 Flash-Lite', description: '' },
+      { id: 'gemini-3.5-flash', name: 'Gemini 3.5 Flash', description: '' },
     ],
   };
 

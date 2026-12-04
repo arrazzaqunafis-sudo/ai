@@ -1,13 +1,13 @@
 Write-Host "Menjalankan AetherAI Engine..." -ForegroundColor Cyan
 
-$backendJob = Start-Process -FilePath "d:\ai\backend\.venv\Scripts\python.exe" `
+$backendJob = Start-Process -FilePath "$PSScriptRoot\backend\.venv\Scripts\python.exe" `
   -ArgumentList "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000", "--reload" `
-  -WorkingDirectory "d:\ai\backend" `
+  -WorkingDirectory "$PSScriptRoot\backend" `
   -PassThru
 
 $frontendJob = Start-Process -FilePath "npm.cmd" `
   -ArgumentList "run", "dev" `
-  -WorkingDirectory "d:\ai\frontend" `
+  -WorkingDirectory "$PSScriptRoot\frontend" `
   -PassThru
 
 Write-Host "Backend API : http://127.0.0.1:8000 (PID: $($backendJob.Id))" -ForegroundColor Green

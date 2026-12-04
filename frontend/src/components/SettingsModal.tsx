@@ -168,7 +168,7 @@ export function SettingsModal({ settings, onClose, onUpdated }: SettingsModalPro
                 type="text"
                 value={customModel}
                 onChange={(e) => setCustomModel(e.target.value)}
-                placeholder="mis. gemini-2.5-flash"
+                placeholder="mis. gemini-3.5-flash-lite"
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
               />
             </div>
