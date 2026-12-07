@@ -3,8 +3,10 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
   Bot,
+  Camera,
   Check,
   Copy,
+  History,
   ImagePlus,
   Loader2,
   MessageSquare,
@@ -40,12 +42,14 @@ export function ChatWorkspace({ settings, onOpenSettings }: ChatWorkspaceProps) 
   const [streaming, setStreaming] = useState(false);
   const [streamText, setStreamText] = useState('');
   const [showConfig, setShowConfig] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
 
   const loadChats = async () => {
     const list = await api.listChats();
@@ -88,6 +92,7 @@ export function ChatWorkspace({ settings, onOpenSettings }: ChatWorkspaceProps) 
   const handleSelectChat = async (id: string) => {
     const conv = await api.getChat(id);
     setActiveChat(conv);
+    setShowHistory(false);
     setError(null);
   };
 
@@ -218,8 +223,82 @@ export function ChatWorkspace({ settings, onOpenSettings }: ChatWorkspaceProps) 
   };
 
   return (
-    <div className="flex h-full overflow-hidden">
-      {/* Conversations Sidebar */}
+    <div className="relative flex h-full overflow-hidden">
+      {/* Mobile History Drawer (< md) */}
+      {showHistory && (
+        <div className="fixed inset-0 z-40 flex md:hidden">
+          <div
+            className="fixed inset-0 bg-black/65 backdrop-blur-xs"
+            onClick={() => setShowHistory(false)}
+          />
+          <aside className="relative z-10 flex w-72 max-w-[82vw] flex-col border-r border-slate-800 bg-slate-900 pt-safe pb-safe shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-800 px-3.5 py-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                Riwayat Chat
+              </span>
+              <button
+                onClick={() => setShowHistory(false)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="p-3 border-b border-slate-800/80">
+              <button
+                onClick={() => {
+                  handleNewChat();
+                  setShowHistory(false);
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-indigo-500 transition shadow-lg shadow-indigo-500/20"
+              >
+                <Plus className="h-4 w-4" />
+                Percakapan Baru
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-2 space-y-1">
+              {chats.length === 0 ? (
+                <div className="px-3 py-8 text-center text-xs text-slate-500">
+                  Belum ada riwayat percakapan.
+                </div>
+              ) : (
+                chats.map((c) => {
+                  const selected = activeChat?.id === c.id;
+                  return (
+                    <div
+                      key={c.id}
+                      onClick={() => handleSelectChat(c.id)}
+                      className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 cursor-pointer transition ${
+                        selected
+                          ? 'bg-indigo-500/15 text-indigo-200 border border-indigo-500/30'
+                          : 'text-slate-300 hover:bg-slate-800/60 border border-transparent'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <MessageSquare className="h-4 w-4 shrink-0 text-slate-400" />
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-medium">{c.title}</p>
+                          <p className="truncate text-[10px] text-slate-500">{c.model}</p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteChat(c.id);
+                        }}
+                        className="rounded-md p-1.5 text-slate-400 hover:bg-rose-500/15 hover:text-rose-400 transition"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* Conversations Sidebar (Desktop) */}
       <aside className="hidden md:flex w-68 flex-col border-r border-slate-800/90 bg-slate-900/40">
         <div className="p-3 border-b border-slate-800/80">
           <button
@@ -275,30 +354,37 @@ export function ChatWorkspace({ settings, onOpenSettings }: ChatWorkspaceProps) 
       {/* Main Chat Area */}
       <div className="flex flex-1 flex-col min-w-0 bg-slate-950">
         {/* Header Bar */}
-        <div className="flex items-center justify-between border-b border-slate-800/80 px-5 py-3 bg-slate-900/30">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 px-3 sm:px-5 py-2.5 sm:py-3 bg-slate-900/30">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              onClick={() => setShowHistory(true)}
+              className="md:hidden rounded-lg border border-slate-700/80 bg-slate-900 p-2 text-slate-300 hover:bg-slate-800 shrink-0"
+              title="Riwayat Percakapan"
+            >
+              <History className="h-4 w-4" />
+            </button>
             <button
               onClick={handleNewChat}
-              className="md:hidden rounded-lg bg-indigo-600 p-2 text-white"
+              className="md:hidden rounded-lg bg-indigo-600 p-2 text-white shrink-0"
               title="Percakapan Baru"
             >
               <Plus className="h-4 w-4" />
             </button>
-            <div>
-              <h2 className="text-sm font-semibold text-white">
-                {activeChat?.title || 'AI Chat & Multimodal Workspace'}
+            <div className="min-w-0">
+              <h2 className="text-xs sm:text-sm font-semibold text-white truncate">
+                {activeChat?.title || 'AI Chat & Multimodal'}
               </h2>
-              <p className="text-[11px] text-slate-400">
+              <p className="hidden sm:block text-[11px] text-slate-400">
                 Streaming respons real-time & dukungan input gambar (multimodal)
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <select
               value={activeChat?.model || settings.default_model}
               onChange={(e) => handleMetaUpdate({ model: e.target.value })}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none"
+              className="max-w-[128px] sm:max-w-none truncate rounded-lg border border-slate-700 bg-slate-900 px-2 sm:px-2.5 py-1.5 text-[11px] sm:text-xs text-slate-200 focus:border-indigo-500 focus:outline-none"
             >
               {settings.available_models.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -308,14 +394,15 @@ export function ChatWorkspace({ settings, onOpenSettings }: ChatWorkspaceProps) 
             </select>
             <button
               onClick={() => setShowConfig((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2 sm:px-2.5 py-1.5 text-xs transition ${
                 showConfig
                   ? 'border-indigo-500/50 bg-indigo-500/15 text-indigo-300'
                   : 'border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
               }`}
+              title="Parameter"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              Parameter
+              <span className="hidden sm:inline">Parameter</span>
             </button>
           </div>
         </div>
@@ -501,7 +588,7 @@ export function ChatWorkspace({ settings, onOpenSettings }: ChatWorkspaceProps) 
         </div>
 
         {/* Input Composer */}
-        <div className="border-t border-slate-800/80 bg-slate-900/40 px-4 sm:px-8 py-4">
+        <div className="border-t border-slate-800/80 bg-slate-900/40 px-3 sm:px-8 py-2.5 sm:py-4">
           <div className="mx-auto max-w-3xl space-y-2.5">
             {attachments.length > 0 && (
               <div className="flex flex-wrap gap-2">
@@ -528,7 +615,7 @@ export function ChatWorkspace({ settings, onOpenSettings }: ChatWorkspaceProps) 
               </div>
             )}
 
-            <div className="flex items-end gap-2 rounded-2xl border border-slate-700/80 bg-slate-950 p-2 focus-within:border-indigo-500/70 transition">
+            <div className="flex items-end gap-1 sm:gap-2 rounded-2xl border border-slate-700/80 bg-slate-950 p-1.5 sm:p-2 focus-within:border-indigo-500/70 transition">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -537,12 +624,27 @@ export function ChatWorkspace({ settings, onOpenSettings }: ChatWorkspaceProps) 
                 className="hidden"
                 onChange={(e) => handleImagePick(e.target.files)}
               />
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={(e) => handleImagePick(e.target.files)}
+              />
               <button
                 onClick={() => fileInputRef.current?.click()}
-                title="Lampirkan gambar"
-                className="rounded-xl p-2.5 text-slate-400 hover:bg-slate-800 hover:text-indigo-300 transition"
+                title="Lampirkan gambar dari galeri"
+                className="rounded-xl p-2 sm:p-2.5 text-slate-400 hover:bg-slate-800 hover:text-indigo-300 transition shrink-0"
               >
                 <ImagePlus className="h-5 w-5" />
+              </button>
+              <button
+                onClick={() => cameraInputRef.current?.click()}
+                title="Ambil foto dengan kamera"
+                className="sm:hidden rounded-xl p-2 text-slate-400 hover:bg-slate-800 hover:text-indigo-300 transition shrink-0"
+              >
+                <Camera className="h-5 w-5" />
               </button>
               <textarea
                 rows={1}
@@ -554,25 +656,25 @@ export function ChatWorkspace({ settings, onOpenSettings }: ChatWorkspaceProps) 
                     handleSend();
                   }
                 }}
-                placeholder="Ketik pesan ke mesin AI... (Enter untuk kirim, Shift+Enter baris baru)"
-                className="max-h-36 flex-1 resize-none bg-transparent py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none"
+                placeholder="Ketik pesan ke AI..."
+                className="max-h-36 flex-1 min-w-0 resize-none bg-transparent py-2 text-base sm:text-sm text-white placeholder:text-slate-500 focus:outline-none"
               />
               {streaming ? (
                 <button
                   onClick={handleStop}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-rose-500 transition"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3 sm:px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-rose-500 transition shrink-0"
                 >
                   <Square className="h-3.5 w-3.5 fill-current" />
-                  Stop
+                  <span className="hidden sm:inline">Stop</span>
                 </button>
               ) : (
                 <button
                   onClick={() => handleSend()}
                   disabled={!input.trim() && attachments.length === 0}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-500 transition disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 sm:px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-500 transition disabled:opacity-40 shrink-0"
                 >
                   <Send className="h-4 w-4" />
-                  Kirim
+                  <span className="hidden sm:inline">Kirim</span>
                 </button>
               )}
             </div>

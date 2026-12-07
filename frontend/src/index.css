@@ -1,12 +1,25 @@
 @import "tailwindcss";
 
 @layer base {
+  html,
+  body {
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
   code, pre {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   }
+}
+
+/* Mobile safe-area helpers for iOS notch / Dynamic Island & Android gesture bar */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 /* Custom sleek scrollbar */

@@ -415,7 +415,21 @@ if FRONTEND_DIST.exists():
     def serve_spa(full_path: str) -> Any:
         if full_path.startswith("api/"):
             raise HTTPException(status_code=404, detail="Endpoint tidak ditemukan.")
-        candidate = FRONTEND_DIST / full_path
-        if full_path and candidate.exists() and candidate.is_file():
+        candidate = (FRONTEND_DIST / full_path).resolve()
+        dist_root = FRONTEND_DIST.resolve()
+        if (
+            full_path
+            and candidate.is_relative_to(dist_root)
+            and candidate.exists()
+            and candidate.is_file()
+        ):
+            if full_path.endswith(".webmanifest"):
+                return FileResponse(candidate, media_type="application/manifest+json")
+            if full_path == "sw.js":
+                return FileResponse(
+                    candidate,
+                    media_type="application/javascript",
+                    headers={"Cache-Control": "no-cache"},
+                )
             return FileResponse(candidate)
         return FileResponse(FRONTEND_DIST / "index.html")

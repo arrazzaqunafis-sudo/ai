@@ -12,8 +12,38 @@ import type {
   RagQueryResult,
 } from './types';
 
+const SERVER_URL_KEY = 'aether_server_url';
+
+export function getApiBaseUrl(): string {
+  try {
+    return (localStorage.getItem(SERVER_URL_KEY) || '').trim().replace(/\/+$/, '');
+  } catch {
+    return '';
+  }
+}
+
+export function setApiBaseUrl(url: string): string {
+  const cleaned = url.trim().replace(/\/+$/, '');
+  try {
+    if (cleaned) {
+      localStorage.setItem(SERVER_URL_KEY, cleaned);
+    } else {
+      localStorage.removeItem(SERVER_URL_KEY);
+    }
+  } catch {
+    // ignore storage restriction
+  }
+  return cleaned;
+}
+
+function resolveApiUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  const base = getApiBaseUrl();
+  return base ? `${base}${path}` : path;
+}
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
+  const res = await fetch(resolveApiUrl(url), init);
   if (!res.ok) {
     let msg = `HTTP ${res.status}`;
     try {
@@ -33,7 +63,7 @@ async function streamPostSSE<T>(
   onEvent: (event: T) => void,
   signal?: AbortSignal
 ): Promise<void> {
-  const res = await fetch(url, {
+  const res = await fetch(resolveApiUrl(url), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -81,7 +111,9 @@ async function streamPostSSE<T>(
 }
 
 export const api = {
-  // Settings
+  // Settings & Health
+  checkHealth: () =>
+    request<{ status: string; has_api_key: boolean; default_model: string }>('/api/health'),
   getSettings: () => request<AppSettings>('/api/settings'),
   updateSettings: (payload: Partial<{
     gemini_api_key: string;

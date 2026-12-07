@@ -38,3 +38,13 @@ cd backend
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 Buka `http://127.0.0.1:8000`.
+
+### 3. Mode Aplikasi HP (Android & iPhone / PWA)
+Jalankan skrip mobile agar server dapat diakses dari HP di jaringan Wi-Fi yang sama:
+```powershell
+.\start-mobile.ps1
+```
+Lalu buka alamat `http://<IP-LAN-PC>:8000` di browser HP:
+- **Android (Chrome / Edge):** Ketuk menu `⋮` → **Instal aplikasi** / **Tambahkan ke layar utama**.
+- **iPhone / iPad (Safari):** Ketuk ikon **Bagikan (Share)** → **Tambah ke Layar Utama**.
+- **Pengaturan Server:** Jika frontend dijalankan terpisah, atur alamat server backend di **Pengaturan & API → Alamat Server Backend**.

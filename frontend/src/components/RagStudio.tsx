@@ -28,6 +28,7 @@ export function RagStudio({ settings }: RagStudioProps) {
   const [querying, setQuerying] = useState(false);
   const [result, setResult] = useState<RagQueryResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [mobileTab, setMobileTab] = useState<'qa' | 'docs'>('qa');
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const loadDocs = async () => {
@@ -89,8 +90,36 @@ export function RagStudio({ settings }: RagStudioProps) {
 
   return (
     <div className="flex h-full flex-col lg:flex-row overflow-hidden bg-slate-950">
+      {/* Mobile View Switcher (< lg) */}
+      <div className="flex lg:hidden items-center gap-1.5 border-b border-slate-800/80 bg-slate-900/50 px-3 py-2 shrink-0">
+        <button
+          onClick={() => setMobileTab('qa')}
+          className={`flex-1 rounded-xl py-1.5 text-xs font-semibold transition ${
+            mobileTab === 'qa'
+              ? 'bg-emerald-600 text-white'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          Tanya Jawab
+        </button>
+        <button
+          onClick={() => setMobileTab('docs')}
+          className={`flex-1 rounded-xl py-1.5 text-xs font-semibold transition ${
+            mobileTab === 'docs'
+              ? 'bg-emerald-600 text-white'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          Dokumen ({docs.length})
+        </button>
+      </div>
+
       {/* Left: Knowledge Base Manager */}
-      <aside className="w-full lg:w-88 shrink-0 border-b lg:border-b-0 lg:border-r border-slate-800/80 bg-slate-900/40 flex flex-col max-h-[42vh] lg:max-h-full">
+      <aside
+        className={`${
+          mobileTab === 'docs' ? 'flex flex-1' : 'hidden'
+        } lg:flex lg:flex-none w-full lg:w-88 shrink-0 lg:border-r border-slate-800/80 bg-slate-900/40 flex-col overflow-hidden`}
+      >
         <div className="p-4 border-b border-slate-800/80 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -178,7 +207,7 @@ export function RagStudio({ settings }: RagStudioProps) {
                         e.stopPropagation();
                         handleDelete(doc.id);
                       }}
-                      className="opacity-0 group-hover:opacity-100 rounded-md p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-400 transition"
+                      className="opacity-80 lg:opacity-0 lg:group-hover:opacity-100 rounded-md p-1 text-slate-400 hover:bg-rose-500/15 hover:text-rose-400 transition"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -191,8 +220,12 @@ export function RagStudio({ settings }: RagStudioProps) {
       </aside>
 
       {/* Right: RAG Q&A Workspace */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <div className="border-b border-slate-800/80 px-6 py-4 bg-slate-900/20 flex flex-wrap items-center justify-between gap-3">
+      <div
+        className={`${
+          mobileTab === 'qa' ? 'flex' : 'hidden'
+        } lg:flex flex-1 flex-col min-w-0 overflow-hidden`}
+      >
+        <div className="border-b border-slate-800/80 px-4 sm:px-6 py-3 sm:py-4 bg-slate-900/20 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <div>
             <h2 className="text-base font-semibold text-white">
               Mesin RAG — Tanya Jawab Dokumen
@@ -300,7 +333,7 @@ export function RagStudio({ settings }: RagStudioProps) {
         </div>
 
         {/* Query Bar */}
-        <div className="border-t border-slate-800/80 bg-slate-900/40 p-4 sm:px-6">
+        <div className="border-t border-slate-800/80 bg-slate-900/40 p-3 sm:p-4 sm:px-6">
           <div className="mx-auto max-w-3xl flex gap-2">
             <input
               type="text"
@@ -309,16 +342,16 @@ export function RagStudio({ settings }: RagStudioProps) {
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleQuery();
               }}
-              placeholder="Ajukan pertanyaan berdasarkan dokumen yang diunggah..."
-              className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+              placeholder="Tanya berdasarkan dokumen..."
+              className="flex-1 min-w-0 rounded-xl border border-slate-700 bg-slate-950 px-3.5 sm:px-4 py-2.5 sm:py-3 text-base sm:text-sm text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
             />
             <button
               onClick={handleQuery}
               disabled={!question.trim() || querying}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-xs font-semibold text-white hover:bg-emerald-500 transition disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-3.5 sm:px-5 py-2.5 sm:py-3 text-xs font-semibold text-white hover:bg-emerald-500 transition disabled:opacity-40 shrink-0"
             >
               {querying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-              Tanya RAG
+              <span className="hidden sm:inline">Tanya RAG</span>
             </button>
           </div>
         </div>
