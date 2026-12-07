@@ -1,7 +1,14 @@
 Write-Host "Menjalankan AetherAI Engine..." -ForegroundColor Cyan
 
-$backendJob = Start-Process -FilePath "$PSScriptRoot\backend\.venv\Scripts\python.exe" `
-  -ArgumentList "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000", "--reload" `
+$venvPython = "$PSScriptRoot\backend\.venv\Scripts\python.exe"
+if (-not (Test-Path $venvPython)) {
+  Write-Host "Membuat virtual environment backend..." -ForegroundColor Yellow
+  python -m venv "$PSScriptRoot\backend\.venv"
+  & $venvPython -m pip install -r "$PSScriptRoot\backend\requirements.txt"
+}
+
+$backendJob = Start-Process -FilePath $venvPython `
+  -ArgumentList "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload" `
   -WorkingDirectory "$PSScriptRoot\backend" `
   -PassThru
 

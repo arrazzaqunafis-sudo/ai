@@ -33,12 +33,21 @@ const NAV_ITEMS: { id: EngineTab; label: string; shortLabel: string; sub: string
 export function App() {
   const [activeTab, setActiveTab] = useState<EngineTab>('chat');
   const [settings, setSettings] = useState<AppSettings | null>(null);
+  const [backendOffline, setBackendOffline] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isStandalone, setIsStandalone] = useState(false);
 
   const refreshSettings = useCallback(() => {
-    api.getSettings().then(setSettings).catch(() => {});
+    api
+      .getSettings()
+      .then((s) => {
+        setSettings(s);
+        setBackendOffline(false);
+      })
+      .catch(() => {
+        setBackendOffline(true);
+      });
   }, []);
 
   useEffect(() => {
@@ -123,8 +132,14 @@ export function App() {
         {/* Footer Status & Settings */}
         <div className="flex flex-col gap-2 pt-3 border-t border-slate-800/80">
           <div className="flex items-center justify-between rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 text-[11px]">
-            <span className="text-slate-400">Gemini API</span>
-            {currentSettings.has_api_key ? (
+            <span className="text-slate-400">
+              {backendOffline ? 'Server Backend' : 'Gemini API'}
+            </span>
+            {backendOffline ? (
+              <span className="inline-flex items-center gap-1 text-rose-400 font-medium">
+                <ShieldAlert className="h-3.5 w-3.5" /> Offline
+              </span>
+            ) : currentSettings.has_api_key ? (
               <span className="inline-flex items-center gap-1 text-emerald-400 font-medium">
                 <CheckCircle2 className="h-3.5 w-3.5" /> Aktif
               </span>
@@ -179,7 +194,9 @@ export function App() {
             onClick={() => setShowSettings(true)}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/80 px-2.5 py-1.5 text-[11px] font-medium text-slate-200"
           >
-            {currentSettings.has_api_key ? (
+            {backendOffline ? (
+              <span className="h-2 w-2 rounded-full bg-rose-500" />
+            ) : currentSettings.has_api_key ? (
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
             ) : (
               <span className="h-2 w-2 rounded-full bg-amber-400" />
@@ -190,17 +207,46 @@ export function App() {
         </div>
       </header>
 
+      {backendOffline && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-500/30 bg-rose-500/15 px-4 py-2 text-xs text-rose-200 sm:hidden">
+          <span>Server backend FastAPI belum aktif / belum terhubung.</span>
+          <button
+            onClick={refreshSettings}
+            className="rounded-lg bg-rose-500/30 px-2.5 py-1 font-semibold text-white"
+          >
+            Coba Lagi
+          </button>
+        </div>
+      )}
+
       {/* Main Engine Viewport */}
-      <main className="flex-1 min-w-0 min-h-0 overflow-hidden">
-        {activeTab === 'chat' && (
-          <ChatWorkspace
-            settings={currentSettings}
-            onOpenSettings={() => setShowSettings(true)}
-          />
+      <main className="flex-1 min-w-0 min-h-0 overflow-hidden flex flex-col">
+        {backendOffline && (
+          <div className="hidden sm:flex items-center justify-between gap-3 border-b border-rose-500/30 bg-rose-500/10 px-5 py-2.5 text-xs text-rose-200 shrink-0">
+            <span>
+              <strong>Backend Server belum terhubung</strong> (port 8000 tidak merespons). Jalankan{' '}
+              <code className="rounded bg-rose-950/60 px-1.5 py-0.5 text-rose-100">.\start.ps1</code> atau{' '}
+              <code className="rounded bg-rose-950/60 px-1.5 py-0.5 text-rose-100">.\start-mobile.ps1</code>, atau atur URL server di Pengaturan.
+            </span>
+            <button
+              onClick={refreshSettings}
+              className="shrink-0 rounded-lg border border-rose-400/40 bg-rose-500/20 px-3 py-1 font-semibold text-white hover:bg-rose-500/30 transition"
+            >
+              Cek Ulang
+            </button>
+          </div>
         )}
-        {activeTab === 'rag' && <RagStudio settings={currentSettings} />}
-        {activeTab === 'automl' && <AutoMLStudio />}
-        {activeTab === 'agent' && <AgentStudio settings={currentSettings} />}
+        <div className="flex-1 min-w-0 min-h-0 overflow-hidden">
+          {activeTab === 'chat' && (
+            <ChatWorkspace
+              settings={currentSettings}
+              onOpenSettings={() => setShowSettings(true)}
+            />
+          )}
+          {activeTab === 'rag' && <RagStudio settings={currentSettings} />}
+          {activeTab === 'automl' && <AutoMLStudio />}
+          {activeTab === 'agent' && <AgentStudio settings={currentSettings} />}
+        </div>
       </main>
 
       {/* Mobile Bottom Tab Navigation (< sm) */}
